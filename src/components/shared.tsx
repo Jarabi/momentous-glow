@@ -7,7 +7,7 @@ function Logo({ onClick }: { onClick: () => void }) {
   return (
     <button onClick={onClick} className="text-center">
       <p className="text-lg md:text-xl font-semibold tracking-[0.25em]" style={{ fontFamily: serif, color: colors.softBlack }}>MOMENTOUS</p>
-      <p className="text-xs tracking-[0.4em] uppercase -mt-0.5" style={{ color: colors.roseGold }}>GLOW</p>
+      <p className="text-lg md:text-xl font-semibold tracking-[0.4em] -mt-0.5" style={{ fontFamily: serif, color: colors.roseGold }}>GLOW</p>
     </button>
   );
 }
@@ -56,26 +56,50 @@ export function NavBar() {
     else navigate('/products');
   };
 
+  const { route } = useStore();
+  const currentPath = route.split('?')[0];
+  const navElements = [
+    { label: 'Home', path: '/', onClick: () => navigate('/') },
+    { label: 'Products', path: '/products', onClick: () => navigate('/products') },
+    { label: 'Checkout', path: '/checkout', onClick: () => navigate('/checkout') },
+  ];
+
   return (
     <header className="sticky top-0 z-40 border-b" style={{ backgroundColor: colors.ivory, borderColor: colors.beige }}>
-      {/* Main nav (desktop) */}
-      <div className="hidden md:flex items-center justify-between px-8 py-4">
-        <Logo onClick={() => navigate('/')} />
-        <div className="flex items-center gap-8">
-          <nav className="flex gap-6 text-xs font-medium tracking-wide uppercase items-center" style={{ color: colors.charcoal }}>
-            <button onClick={() => navigate('/')} className="hover:opacity-70 transition-opacity whitespace-nowrap">Home</button>
-            <button onClick={() => navigate('/products')} className="hover:opacity-70 transition-opacity whitespace-nowrap">Products</button>
-            <button onClick={() => navigate('/checkout')} className="hover:opacity-70 transition-opacity whitespace-nowrap">Checkout</button>
-          </nav>
-          <button
-            onClick={() => navigate('/contact')}
-            className="px-5 py-2 text-xs uppercase tracking-widest font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
-            style={{ backgroundColor: colors.softBlack, color: colors.ivory }}
-          >
-            Contact
-          </button>
-        </div>
+    {/* Main nav (desktop) */}
+    <div className="hidden md:flex items-center justify-between px-8 py-4">
+      <Logo onClick={() => navigate('/')} />
+      <div className="flex items-center gap-8">
+        <nav className="flex gap-6 text-md font-medium tracking-wide uppercase items-center" style={{ color: colors.charcoal }}>
+          {navElements.map((element) => {
+            const isActive =
+              element.path === '/'
+                ? currentPath === '/'
+                : currentPath.startsWith(element.path);
+
+            return (
+              <button
+                key={element.path}
+                onClick={element.onClick}
+                aria-current={isActive ? 'page' : undefined}
+                className={`py-2 px-4 rounded-md hover:bg-[#C89B7B] hover:text-white transition-colors whitespace-nowrap ${
+                  isActive ? 'bg-[#C89B7B] text-white' : ''
+                }`}
+              >
+                {element.label}
+              </button>
+            );
+          })}
+        </nav>
+        <button
+          onClick={() => navigate('/contact')}
+          className="px-4 py-2 text-sm rounded-md tracking-widest font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
+          style={{ backgroundColor: colors.softBlack, color: colors.ivory }}
+        >
+          CONTACT
+        </button>
       </div>
+    </div>
 
       {/* Secondary nav (desktop) */}
       <div className="hidden md:flex items-center justify-between px-8 py-3 border-t" style={{ borderColor: colors.beige }}>
