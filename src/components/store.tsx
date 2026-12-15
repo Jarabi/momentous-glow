@@ -49,6 +49,34 @@ interface StoreContextValue {
   updateQuantity: (productId: number, quantity: number) => void;
   joinWaitlist: (productId: number, email: string, phone?: string) => Promise<string>;
   refreshProducts: () => Promise<void>;
+  adminToken: string | null;
+  adminUser: AdminUser | null;
+  loginAdmin: (email: string, password: string) => Promise<void>;
+  logoutAdmin: () => void;
+  saveAdminProduct: (payload: ProductPayload) => Promise<string>;
+  bulkUploadProducts: (items: ProductPayload[]) => Promise<string>;
+  updateAdminProduct: (id: number, updates: { price?: number; stock_quantity?: number }) => Promise<void>;
+  deleteAdminProduct: (id: number) => Promise<void>;
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  name: string;
+}
+
+export interface ProductPayload {
+  sku: string;
+  name: string;
+  slug?: string;
+  brand: string;
+  category: string;
+  skin_concerns: string[] | string;
+  description: string;
+  ingredients: string;
+  price: number;
+  stock_quantity: number;
+  image_url?: string;
 }
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
@@ -93,8 +121,27 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<number[]>([]);
   const [route, setRoute] = useState<string>(() => window.location.pathname + window.location.search);
+  const [adminToken, setAdminToken] = useState<string | null>(() => localStorage.getItem('mg_admin_token'));
+  const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  useEffect(() => {
+    if (!adminToken) {
+      setAdminUser(null);
+      return;
+    }
+    fetch(`${API_BASE}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    })
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data) => setAdminUser(data.admin))
+      .catch(() => {
+        localStorage.removeItem('mg_admin_token');
+        setAdminToken(null);
+        setAdminUser(null);
+      });
+  }, [adminToken]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -188,6 +235,87 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return payload.message;
   };
 
+  // Authenticated admin actions
+
+  const loginAdmin = async (email: string, password: string) => {
+    const res = await fetch (`${API_BASE}/api/auth/llogin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Login failed');
+    }
+    localStorage.setItem('mg_admin_token', data.token);
+    setAdminToken(data.token);
+    setAdminUser(data.admin);
+  };
+
+  const logoutAdmin = () => {
+    localStorage.removeItem('mg_admin_token');
+    setAdminToken(null);
+    setAdminUser(null);
+  };
+
+  const authHeaders = () => ({
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${adminToken || ''}`,
+  });
+
+  const saveAdminProduct = async (payload: ProductPayload): Promise<string> => {
+    const res = await fetch(`${API_BASE}/api/admin/products`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Could not save product');
+    }
+    await fetchProducts();
+    return data.message;
+  };
+
+  const bulkUploadProducts = async (items: ProductPayload[]): Promise<string> => {
+    const res = await fetch(`${API_BASE}/api/admin/products/bulk`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ products: items }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      if (Array.isArray(data.errors) && data.errors.length > 0) {
+        const first = data.errors[0];
+        throw new Error(`Row ${first.row} (${first.sku || first.name || 'unnamed'}): ${first.error}`);
+      }
+      throw new Error(data.error || 'Bulk upload failed');
+    }
+    await fetchProducts();
+    return data.message;
+  };
+
+  const updateAdminProduct = async (id:number, updates: { price?:number, stock_quantity?:number}) => {
+    const res = await fetch(`${API_BASE}/api/admin/products/${id}`, {
+      method: 'PATCH',
+      headers: authHeaders(),
+      body: JSON.stringify(updates),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Update failed');
+    await fetchProducts();
+  }
+
+  const deleteAdminProduct = async (id:number) => {
+    const res = await fetch(`${API_BASE}/api/admin/products/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders(),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Delete failed');
+    await fetchProducts();
+  }
+
   return (
     <StoreContext.Provider
       value={{
@@ -206,6 +334,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         updateQuantity,
         joinWaitlist,
         refreshProducts: fetchProducts,
+        adminToken,
+        adminUser,
+        loginAdmin,
+        logoutAdmin,
+        saveAdminProduct,
+        bulkUploadProducts,
+        updateAdminProduct,
+        deleteAdminProduct,
       }}
     >
       {children}

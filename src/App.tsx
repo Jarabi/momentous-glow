@@ -7,6 +7,8 @@ import Checkout from './components/Checkout';
 import Contact from './components/Contact';
 import Search from './components/Search';
 import Wishlist from './components/Wishlist';
+import AdminDashboard from './components/AdminDashboard';
+import AdminUpload from './components/AdminUpload';
 
 function Router() {
   const { route } = useStore();
@@ -22,7 +24,8 @@ function Router() {
   if (route === '/contact') return <Contact />;
   if (route === '/search') return <Search />;
   if (route === '/wishlist') return <Wishlist />;
-
+  if (route === '/admin') return <AdminDashboard />;
+  if (route === '/admin/upload') return <AdminUpload />;
   return <Homepage />;
 }
 
