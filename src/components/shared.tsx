@@ -237,8 +237,24 @@ export function Footer() {
   return (
     <footer className="px-6 md:px-8 py-12" style={{ backgroundColor: colors.softBlack }}>
       <div className="grid gap-8 mb-10 grid-cols-2 md:grid-cols-5">
-        <div className="col-span-2">
+        {/* <div className="col-span-2">
           <p className="text-lg tracking-[0.3em] uppercase font-light mb-3" style={{ fontFamily: serif, color: colors.ivory }}>MOMENTOUS GLOW</p>
+          <p className="text-xs leading-relaxed max-w-xs" style={{ color: colors.beigeDark }}>
+            Clean beauty for radiant, healthy skin. Dermatologist tested. Sustainably sourced.
+          </p>
+        </div> */}
+        <div className="col-span-2">
+          <div className="flex items-center gap-3 mb-3">
+            <img
+              src="/mg-dark.png"
+              alt="Momentous Glow logo"
+              className="w-9 h-9 rounded object-cover flex-shrink-0"
+            />
+            <p className="text-lg tracking-[0.3em] uppercase font-light" style={{ fontFamily: serif, color: colors.ivory }}>
+              MOMENTOUS <span style={{ color: colors.roseGold }}>GLOW</span>
+              
+            </p>
+          </div>
           <p className="text-xs leading-relaxed max-w-xs" style={{ color: colors.beigeDark }}>
             Clean beauty for radiant, healthy skin. Dermatologist tested. Sustainably sourced.
           </p>

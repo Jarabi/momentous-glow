@@ -84,7 +84,7 @@ export default function AdminUpload() {
   const [concerns, setConcerns] = useState<string[]>(['Hydration']);
   const [price, setPrice] = useState('');
   const [stock, setStock] = useState('10');
-  const [imageUrl, setImageUrl] = useState('/images/products/');
+  const [imageUrl, setImageUrl] = useState('');
   const [description, setDescription] = useState('');
   const [ingredients, setIngredients] = useState('');
 
@@ -119,7 +119,7 @@ export default function AdminUpload() {
         skin_concerns: concerns,
         price: Number(price),
         stock_quantity: Number(stock),
-        image_url: imageUrl,
+        image_url: imageUrl.trim() || '/images/products/mg-default.png',
         description,
         ingredients,
       });

@@ -9,7 +9,7 @@ export interface Product {
   slug: string;
   brand: string;
   category: string;
-  skin_concerns: string[];
+  skin_concerns: string[] | string;
   description: string;
   ingredients: string;
   price: number;
@@ -98,13 +98,30 @@ function normalizeProduct(raw: Product): Product {
           .slice(0, 4)
       : [];
 
+  let parsedConcerns: string[] = [];
+  if (Array.isArray(raw.skin_concerns)) {
+    parsedConcerns = raw.skin_concerns;
+  } else if (typeof raw.skin_concerns === 'string' && raw.skin_concerns.trim()) {
+    try {
+      const decoded = JSON.parse(raw.skin_concerns);
+      if (Array.isArray(decoded)) parsedConcerns = decoded;
+    } catch {
+      parsedConcerns = [];
+    }
+  }
+
+  const cleanImageUrl = typeof raw.image_url === 'string' ? raw.image_url.trim() : '';
+  const isInvalidImagePath = !cleanImageUrl || cleanImageUrl.endsWith('/');
+  const resolvedImage = isInvalidImagePath ? '/images/products/mg-default.png' : cleanImageUrl;
+
   return {
     ...raw,
     price: Number(raw.price),
     stock_quantity: stockQty,
     in_stock: Boolean(raw.in_stock ?? stockQty > 0),
-    skin_concerns: Array.isArray(raw.skin_concerns) ? raw.skin_concerns : [],
-    image: raw.image || raw.image_url,
+    skin_concerns: parsedConcerns,
+    image_url: resolvedImage,
+    image: resolvedImage,
     keyIngredients: parsedIngredients,
     availability,
     rating: raw.rating ?? 4.9,
