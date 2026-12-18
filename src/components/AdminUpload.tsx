@@ -66,7 +66,7 @@ function parseCsvText(text: string): ProductPayload[] {
       .filter(Boolean),
     price: Number(cols[idx('price')] || 0),
     stock_quantity: Number(cols[idx('stock_quantity')] || 0),
-    image_url: cols[idx('image_url')] || '/images/products/placeholder.jpg',
+    image_url: cols[idx('image_url')] || '/images/products/mg-default.png',
     description: cols[idx('description')] || '',
     ingredients: cols[idx('ingredients')] || '',
   }));
